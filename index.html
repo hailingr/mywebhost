@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>临渊羡鱼，不如退而结网 - Firn个人技术工作室</title>
+    <script src="https://cdn.tailwindcss.com/3.3.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        .nav-scrolled {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .skill-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        
+        .skill-progress {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #3b82f6 0%, #0ea5e9 100%);
+            transition: width 1s ease-in-out;
+        }
+        
+        .timeline-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            border: 4px solid #dbeafe;
+            z-index: 10;
+        }
+        
+        .timeline-line {
+            width: 2px;
+            background-color: #e2e8f0;
+            position: absolute;
+            top: 16px;
+            bottom: 0;
+            left: 7px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #3b82f6 0%, #0ea5e9 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .animate-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .animate-fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .mobile-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            padding: 1rem;
+            margin: 0.5rem;
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            transform-origin: top;
+            transform: scaleY(0);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 100;
+        }
+        
+        .mobile-menu.active {
+            transform: scaleY(1);
+            opacity: 1;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        
+        .tag:hover {
+            background-color: #bfdbfe;
+            transform: scale(1.05);
+        }
+        
+        .bg-gradient-blue {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .bg-gradient-orange {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+        }
+        
+        .bg-gradient-green {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+        
+        .highlight-text {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .highlight-text::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: rgba(59, 130, 246, 0.2);
+            z-index: -1;
+        }
+        
+        /* 图片懒加载样式 */
+        .lazy-img {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .lazy-img.loaded {
+            opacity: 1;
+        }
+        
+        /* 项目筛选动画 */
+        .project-item {
+            transition: all 0.4s ease;
+        }
+        
+        .project-item.hide {
+            opacity: 0;
+            transform: scale(0.95);
+            height: 0;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+        }
+        
+        /* 触控友好的交互元素 */
+        .touch-friendly {
+            touch-action: manipulation;
+            min-height: 48px;
+            min-width: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 图片自适应 */
+        .responsive-img {
+            max-width: 100%;
+            height: auto;
+            object-fit: cover;
+        }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="mainNav" class="fixed w-full top-0 z-50 transition-all duration-300 py-4">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex items-center justify-between">
+                <div class="text-xl font-bold text-blue-600 flex items-center">
+                    <i class="fas fa-code mr-2"></i>Firn<span class="text-gray-800">Tech</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">首页</a>
+                    <a href="https://blog.sooolink.com/pro" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">项目展示</a>
+                    <a href="#skills" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">技术能力</a>
+                    <a href="#blog" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">技术博客</a>
+                    <a href="#about" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">关于我</a>
+                    <a href="#contact" class="text-gray-700 hover:text-blue-600 transition-colors font-medium touch-friendly">联系方式</a>
+                </div>
+                
+                <button class="md:hidden text-gray-700 focus:outline-none touch-friendly" id="mobileMenuButton" aria-label="导航菜单">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- 移动端导航菜单 -->
+            <div class="mobile-menu md:hidden" id="mobileMenu">
+                <a href="#home" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-home mr-3 text-blue-500"></i>首页
+                </a>
+                <a href="#projects" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-project-diagram mr-3 text-blue-500"></i>项目展示
+                </a>
+                <a href="#skills" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-code mr-3 text-blue-500"></i>技术能力
+                </a>
+                <a href="#blog" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-book mr-3 text-blue-500"></i>技术博客
+                </a>
+                <a href="#about" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-user mr-3 text-blue-500"></i>关于我
+                </a>
+                <a href="#contact" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center py-3 touch-friendly">
+                    <i class="fas fa-envelope mr-3 text-blue-500"></i>联系方式
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区 -->
+    <section id="home" class="pt-32 pb-20 bg-gradient-blue">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+                    临渊羡鱼，<span class="highlight-text">不如退而结网</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 mb-10 max-w-2xl mx-auto animate-fade-in" style="transition-delay: 0.2s;">
+                    Firn个人技术工作室，专注于IT系统开发与定制服务，为您提供专业的技术解决方案
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 animate-fade-in" style="transition-delay: 0.4s;">
+                    <a href="#projects" class="btn-primary px-8 py-3 rounded-lg font-medium touch-friendly">
+                        查看项目 <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="#contact" class="btn-secondary px-8 py-3 rounded-lg font-medium touch-friendly">
+                        联系我们 <i class="fas fa-envelope ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 项目展示区 -->
+    <section id="projects" class="py-20">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16 animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">项目展示</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">我们专注于为客户提供高质量的IT系统开发与定制服务，以下是我们的一些代表性项目</p>
+            </div>
+            
+            <!-- 项目筛选 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 animate-fade-in" style="transition-delay: 0.2s;">
+                <button class="filter-btn active px-5 py-2 rounded-full bg-blue-600 text-white font-medium touch-friendly" data-filter="all">
+                    全部项目
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-medium touch-friendly" data-filter="web">
+                    Web系统
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-medium touch-friendly" data-filter="mobile">
+                    移动应用
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 text-gray-700 font-medium touch-friendly" data-filter="enterprise">
+                    企业系统
+                </button>
+            </div>
+            
+            <!-- 项目列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 旅游业务管理系统 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="enterprise" style="transition-delay: 0.3s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/EXh_Wmge7Ko/" alt="旅游业务管理系统" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">旅游业务管理系统</h3>
+                        <p class="text-gray-600 mb-4">为旅行社开发的全流程业务管理系统，包含客户管理、行程规划、订单处理、财务管理等核心功能模块。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">PHP</span>
+                            <span class="tag">MySQL</span>
+                            <span class="tag">Bootstrap</span>
+                            <span class="tag">企业系统</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 足浴管理系统 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="enterprise" style="transition-delay: 0.4s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/gSS9SLyy1T0/" alt="足浴管理系统" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">足浴管理系统</h3>
+                        <p class="text-gray-600 mb-4">专为足浴行业打造的管理系统，实现客户预约、技师排班、项目管理、收银结算等一体化管理。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">C#</span>
+                            <span class="tag">SQL Server</span>
+                            <span class="tag">WinForm</span>
+                            <span class="tag">企业系统</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 高原之宝 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="web" style="transition-delay: 0.5s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/G1CC93bAFcA/" alt="高原之宝" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">高原之宝</h3>
+                        <p class="text-gray-600 mb-4">高原特色产品品牌官网，集产品展示、品牌故事、在线商城于一体的综合性网站。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">HTML5</span>
+                            <span class="tag">JavaScript</span>
+                            <span class="tag">Vue.js</span>
+                            <span class="tag">Web系统</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 微信公众号H5应用 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="mobile" style="transition-delay: 0.6s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/9kcGv3c67h0/" alt="微信公众号H5应用" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">微信公众号H5应用</h3>
+                        <p class="text-gray-600 mb-4">为企业微信公众号开发的H5应用，包含活动营销、会员管理、在线服务等功能。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">HTML5</span>
+                            <span class="tag">JavaScript</span>
+                            <span class="tag">微信开发</span>
+                            <span class="tag">移动应用</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 企业进销存系统 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="enterprise" style="transition-delay: 0.7s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/BRvwODdk9NE/" alt="企业进销存系统" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">企业进销存系统</h3>
+                        <p class="text-gray-600 mb-4">为中小企业量身定制的进销存管理系统，实现采购、销售、库存、财务一体化管理。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">PHP</span>
+                            <span class="tag">MySQL</span>
+                            <span class="tag">jQuery</span>
+                            <span class="tag">企业系统</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 移动互联应用 -->
+                <div class="project-item rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" data-category="mobile" style="transition-delay: 0.8s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/8zQ3zzUPhbI/" alt="移动互联应用" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-3">移动互联应用</h3>
+                        <p class="text-gray-600 mb-4">基于移动互联网的社交类应用，支持内容分享、用户互动、个性化推荐等功能。</p>
+                        <div class="flex flex-wrap">
+                            <span class="tag">JavaScript</span>
+                            <span class="tag">React Native</span>
+                            <span class="tag">MongoDB</span>
+                            <span class="tag">移动应用</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术能力区 -->
+    <section id="skills" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16 animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">技术能力</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">我们拥有丰富的技术栈和开发经验，能够为客户提供全方位的技术解决方案</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- 技术栈展示 -->
+                <div class="animate-fade-in" style="transition-delay: 0.2s;">
+                    <h3 class="text-2xl font-semibold mb-8">核心技术栈</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">PHP</span>
+                                <span>90%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="90"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">JavaScript</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="85"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">HTML/CSS</span>
+                                <span>95%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="95"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">MySQL</span>
+                                <span>88%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="88"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">MongoDB</span>
+                                <span>75%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="75"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Redis</span>
+                                <span>70%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="70"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">C#</span>
+                                <span>80%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="80"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技术服务范围 -->
+                <div class="animate-fade-in" style="transition-delay: 0.4s;">
+                    <h3 class="text-2xl font-semibold mb-8">服务范围</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+                            <div class="text-blue-500 text-2xl mb-3">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">Web应用开发</h4>
+                            <p class="text-gray-600 text-sm">企业网站、电子商务平台、内容管理系统等各类Web应用开发</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+                            <div class="text-green-500 text-2xl mb-3">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">移动应用开发</h4>
+                            <p class="text-gray-600 text-sm">iOS/Android应用、微信小程序、H5应用等移动解决方案</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-500">
+                            <div class="text-purple-500 text-2xl mb-3">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">数据库设计与优化</h4>
+                            <p class="text-gray-600 text-sm">数据库架构设计、性能优化、数据迁移与备份方案</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-orange-500">
+                            <div class="text-orange-500 text-2xl mb-3">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">系统架构设计</h4>
+                            <p class="text-gray-600 text-sm">高可用系统架构、微服务架构、分布式系统设计</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-500">
+                            <div class="text-red-500 text-2xl mb-3">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">系统安全与维护</h4>
+                            <p class="text-gray-600 text-sm">系统安全评估、漏洞修复、日常维护与技术支持</p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-yellow-500">
+                            <div class="text-yellow-500 text-2xl mb-3">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold mb-2">数据分析与可视化</h4>
+                            <p class="text-gray-600 text-sm">数据挖掘、报表系统、数据可视化解决方案</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 精选博客区 -->
+    <section id="blog" class="py-20">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16 animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">精选博客</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">分享技术见解、开发经验和哲学思考，探索技术与生活的融合</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 博客文章1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" style="transition-delay: 0.2s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/wYSEgATgyWU/" alt="智慧·星辰" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar-alt mr-2"></i>
+                            <span>2023-09-15</span>
+                            <span class="mx-2">|</span>
+                            <i class="far fa-folder mr-2"></i>
+                            <span>哲学思考</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">智慧·星辰</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">探索智慧与星辰的关系，思考人类在宇宙中的位置和意义。科技的发展让我们看到了更广阔的世界，但真正的智慧或许藏在对内心的探索之中。</p>
+                        <a href="https://blog.sooolink.com" class="text-blue-600 font-medium hover:underline flex items-center touch-friendly">
+                            阅读全文 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 博客文章2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" style="transition-delay: 0.3s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/-tSJvmL0R64/" alt="善恶的彼岸" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar-alt mr-2"></i>
+                            <span>2023-10-22</span>
+                            <span class="mx-2">|</span>
+                            <i class="far fa-folder mr-2"></i>
+                            <span>哲学思考</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">善恶的彼岸</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">在技术快速发展的今天，我们如何定义善恶的边界？技术本身并无善恶之分，关键在于使用它的人。本文探讨了技术伦理与个人责任的关系。</p>
+                        <a href="https://blog.sooolink.com" class="text-blue-600 font-medium hover:underline flex items-center touch-friendly">
+                            阅读全文 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 博客文章3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover animate-fade-in" style="transition-delay: 0.4s;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://s.coze.cn/image/QF2Ibjig5u0/" alt="临渊羡鱼，不如退而结网" class="w-full h-full object-cover lazy-img responsive-img">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar-alt mr-2"></i>
+                            <span>2023-11-30</span>
+                            <span class="mx-2">|</span>
+                            <i class="far fa-folder mr-2"></i>
+                            <span>工作室理念</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">临渊羡鱼，不如退而结网</h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">这是我们工作室的核心理念。与其羡慕别人的成就，不如脚踏实地做好自己的事情。在技术领域，实践永远是最好的老师，我们注重将想法转化为实际的产品。</p>
+                        <a href="https://blog.sooolink.com" class="text-blue-600 font-medium hover:underline flex items-center touch-friendly">
+                            阅读全文 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 animate-fade-in" style="transition-delay: 0.5s;">
+                <a href="https://blog.sooolink.com" class="btn-secondary px-8 py-3 rounded-lg font-medium inline-flex items-center touch-friendly">
+                    查看更多文章 <i class="fas fa-book-open ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16 animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">关于我</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解我的背景、经历和专业能力</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- 个人介绍 -->
+                <div class="animate-fade-in" style="transition-delay: 0.2s;">
+                    <div class="bg-white p-8 rounded-xl shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-6">Firn (JiangHailin)</h3>
+                        <p class="text-gray-600 mb-6">电子科技大学毕业，拥有丰富的技术开发和管理经验。曾任职于悠鹿科技、伊诚地产、智爱电子等公司技术管理岗位，现创立个人技术工作室，专注于为客户提供高质量的IT系统开发与定制服务。</p>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-3">专业技能</h4>
+                            <div class="flex flex-wrap">
+                                <span class="tag">PHP开发</span>
+                                <span class="tag">JavaScript</span>
+                                <span class="tag">HTML/CSS</span>
+                                <span class="tag">MySQL</span>
+                                <span class="tag">MongoDB</span>
+                                <span class="tag">Redis</span>
+                                <span class="tag">C#</span>
+                                <span class="tag">系统架构</span>
+                                <span class="tag">项目管理</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold mb-3">兴趣爱好</h4>
+                            <div class="flex flex-wrap">
+                                <span class="tag">阅读</span>
+                                <span class="tag">哲学思考</span>
+                                <span class="tag">摄影</span>
+                                <span class="tag">旅行</span>
+                                <span class="tag">户外运动</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 职业经历时间线 -->
+                <div class="animate-fade-in" style="transition-delay: 0.4s;">
+                    <h3 class="text-2xl font-semibold mb-8">职业经历</h3>
+                    
+                    <div class="space-y-8">
+                        <!-- 时间点1 -->
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-0 timeline-dot"></div>
+                            <div class="absolute left-0 timeline-line"></div>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-lg font-semibold">Firn个人技术工作室</h4>
+                                    <span class="text-sm text-gray-500">2022 - 至今</span>
+                                </div>
+                                <p class="text-gray-600 mb-2">创始人 & 技术总监</p>
+                                <p class="text-gray-600 text-sm">专注于IT系统开发与定制服务，为客户提供移动互联应用、企业进销存、微信公众号H5等解决方案。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间点2 -->
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-0 timeline-dot"></div>
+                            <div class="absolute left-0 timeline-line"></div>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-lg font-semibold">智爱电子有限公司</h4>
+                                    <span class="text-sm text-gray-500">2019 - 2022</span>
+                                </div>
+                                <p class="text-gray-600 mb-2">技术部经理</p>
+                                <p class="text-gray-600 text-sm">负责公司技术团队管理和系统架构设计，主导开发了多个企业级应用系统，提升了公司的信息化水平。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间点3 -->
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-0 timeline-dot"></div>
+                            <div class="absolute left-0 timeline-line"></div>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-lg font-semibold">伊诚地产有限公司</h4>
+                                    <span class="text-sm text-gray-500">2016 - 2019</span>
+                                </div>
+                                <p class="text-gray-600 mb-2">高级软件工程师</p>
+                                <p class="text-gray-600 text-sm">参与开发了公司的房产交易管理系统和客户关系管理系统，优化了业务流程，提高了工作效率。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间点4 -->
+                        <div class="relative pl-8">
+                            <div class="absolute left-0 top-0 timeline-dot"></div>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-lg font-semibold">悠鹿科技有限公司</h4>
+                                    <span class="text-sm text-gray-500">2014 - 2016</span>
+                                </div>
+                                <p class="text-gray-600 mb-2">软件工程师</p>
+                                <p class="text-gray-600 text-sm">参与多个Web应用和移动应用的开发，积累了丰富的开发经验和项目管理经验。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系方式 -->
+    <section id="contact" class="py-20">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16 animate-fade-in">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">联系方式</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">如果您有任何问题或需求，欢迎随时联系我们</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- 联系信息 -->
+                <div class="animate-fade-in" style="transition-delay: 0.2s;">
+                    <div class="bg-white p-8 rounded-xl shadow-lg h-full">
+                        <h3 class="text-2xl font-semibold mb-6">联系我们</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-4 flex-shrink-0">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">邮箱</h4>
+                                    <p class="text-gray-600">Hailingr@foxmail.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-4 flex-shrink-0">
+                                    <i class="fab fa-weixin"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">微信</h4>
+                                    <p class="text-gray-600">hailingr</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white mr-4 flex-shrink-0">
+                                    <i class="fab fa-qq"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">QQ</h4>
+                                    <p class="text-gray-600">25071591</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="font-semibold mb-4">关注我们</h4>
+                            <div class="flex space-x-4">
+                                <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 hover:bg-blue-600 hover:text-white transition-colors touch-friendly">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 hover:bg-blue-600 hover:text-white transition-colors touch-friendly">
+                                    <i class="fab fa-weibo"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 hover:bg-blue-600 hover:text-white transition-colors touch-friendly">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 联系表单 -->
+                <div class="animate-fade-in" style="transition-delay: 0.4s;">
+                    <div class="bg-white p-8 rounded-xl shadow-lg h-full">
+                        <h3 class="text-2xl font-semibold mb-6">发送消息</h3>
+                        
+                        <form id="contactForm">
+                            <div class="mb-6">
+                                <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入您的姓名">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="email" class="block text-gray-700 font-medium mb-2">邮箱</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入您的邮箱">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="subject" class="block text-gray-700 font-medium mb-2">主题</label>
+                                <input type="text" id="subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入消息主题">
+                            </div>
+                            
+                            <div class="mb-8">
+                                <label for="message" class="block text-gray-700 font-medium mb-2">消息内容</label>
+                                <textarea id="message" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入您的消息内容"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary w-full py-3 rounded-lg font-medium touch-friendly">
+                                发送消息 <i class="fas fa-paper-plane ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="text-xl font-bold text-blue-400 flex items-center mb-4">
+                        <i class="fas fa-code mr-2"></i>Firn<span class="text-white">Tech</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">临渊羡鱼，不如退而结网。专注于IT系统开发与定制服务，为您提供专业的技术解决方案。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">快速链接</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#projects" class="text-gray-400 hover:text-white transition-colors">项目展示</a></li>
+                        <li><a href="#skills" class="text-gray-400 hover:text-white transition-colors">技术能力</a></li>
+                        <li><a href="#blog" class="text-gray-400 hover:text-white transition-colors">技术博客</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors">关于我</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">联系方式</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">服务范围</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Web应用开发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">移动应用开发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">企业系统开发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">微信公众号开发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">系统架构设计</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">技术咨询服务</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">联系我们</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-envelope mr-2"></i>
+                            <span>Hailingr@foxmail.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fab fa-weixin mr-2"></i>
+                            <span>hailingr</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fab fa-qq mr-2"></i>
+                            <span>25071591</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400">
+                <p>© 2024 Firn个人技术工作室. 保留所有权利.</p>
+                <p class="mt-2">created by <a href="#" class="text-blue-400 hover:underline">Sooolink...</a></p>
+                
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航栏滚动效果
+            const mainNav = document.getElementById('mainNav');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    mainNav.classList.add('nav-scrolled');
+                } else {
+                    mainNav.classList.remove('nav-scrolled');
+                }
+            });
+            
+            // 移动端导航菜单切换
+            const menuButton = document.getElementById('mobileMenuButton');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            menuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('active');
+                
+                // 切换图标
+                const icon = this.querySelector('i');
+                if (mobileMenu.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+            
+            // 点击页面其他区域关闭移动端菜单
+            document.addEventListener('click', function(event) {
+                const isClickInsideNav = mainNav.contains(event.target);
+                
+                if (!isClickInsideNav && mobileMenu.classList.contains('active')) {
+                    mobileMenu.classList.remove('active');
+                    const icon = menuButton.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    
+                    // 点击导航链接后关闭移动端菜单
+                    if (mobileMenu.classList.contains('active')) {
+                        mobileMenu.classList.remove('active');
+                        const icon = menuButton.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+            });
+            
+            // 项目筛选功能
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const projectItems = document.querySelectorAll('.project-item');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有按钮的active状态
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('active', 'bg-blue-600', 'text-white');
+                        btn.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    
+                    // 添加当前按钮的active状态
+                    this.classList.add('active', 'bg-blue-600', 'text-white');
+                    this.classList.remove('bg-gray-200', 'text-gray-700');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // 筛选项目
+                    projectItems.forEach(item => {
+                        if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                            item.classList.remove('hide');
+                        } else {
+                            item.classList.add('hide');
+                        }
+                    });
+                });
+            });
+            
+            // 技能进度条动画
+            const skillProgresses = document.querySelectorAll('.skill-progress');
+            
+            function animateSkills() {
+                skillProgresses.forEach(progress => {
+                    const width = progress.getAttribute('data-width');
+                    progress.style.width = width + '%';
+                });
+            }
+            
+            // 滚动动画
+            const animatedElements = document.querySelectorAll('.animate-fade-in');
+            
+            function checkInView() {
+                animatedElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.classList.add('active');
+                    }
+                });
+            }
+            
+            // 初始检查
+            checkInView();
+            
+            // 滚动时检查
+            window.addEventListener('scroll', checkInView);
+            
+            // 延迟执行技能动画，确保元素已经进入视图
+            setTimeout(animateSkills, 1000);
+            
+            // 图片懒加载
+            const lazyImages = document.querySelectorAll('.lazy-img');
+            
+            function lazyLoad() {
+                lazyImages.forEach(img => {
+                    const imgTop = img.getBoundingClientRect().top;
+                    
+                    if (imgTop < window.innerHeight + 300) {
+                        img.classList.add('loaded');
+                    }
+                });
+            }
+            
+            // 初始加载
+            lazyLoad();
+            
+            // 滚动时加载
+            window.addEventListener('scroll', lazyLoad);
+            
+            // 表单提交处理
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+                
+                // 表单验证
+                if (!name || !email || !message) {
+                    alert('请填写姓名、邮箱和消息内容！');
+                    return;
+                }
+                
+                // 邮箱格式验证
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    alert('请输入有效的邮箱地址！');
+                    return;
+                }
+                
+                // 构建邮件主题和内容
+                const emailSubject = subject ? `[FirnTech咨询] ${subject}` : '[FirnTech咨询] 新消息';
+                const emailBody = `来自：${name} (${email})\n\n消息内容：\n${message}`;
+                
+                // 创建mailto链接
+                const mailtoLink = `mailto:hailingr@foxmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+                
+                // 调起本地邮件客户端
+                window.location.href = mailtoLink;
+                
+                // 可选：显示提示信息
+                setTimeout(() => {
+                    if (document.hidden) {
+                        // 如果页面被隐藏（邮件客户端被调起），显示成功提示
+                        console.log('邮件客户端已启动');
+                    } else {
+                        // 如果邮件客户端未启动，提示用户
+                        alert('未能自动调起邮件客户端，请手动发送邮件至：hailingr@foxmail.com');
+                    }
+                }, 1000);
+            });
+            
+            // 响应式处理
+            function handleResize() {
+                // 确保在调整窗口大小时关闭移动菜单
+                if (window.innerWidth >= 768 && mobileMenu.classList.contains('active')) {
+                    mobileMenu.classList.remove('active');
+                    const icon = menuButton.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+            
+            // 监听窗口大小变化
+            window.addEventListener('resize', handleResize);
+        });
+    </script>
+</body>
+</html>
